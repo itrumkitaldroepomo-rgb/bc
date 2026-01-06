@@ -39,12 +39,7 @@ import pasienPolisitemiRoutes from '@/routes/master/pasien-polisitemi-route';
 import bankDarahRoutes from '@/routes/master/bank-darah-route';
 import serviceCostRoutes from '@/routes/master/service-cost-route';
 
-import coaRoutes from '@/routes/keuangan/coa-route';
-import programkerjaRoutes from '@/routes/keuangan/program-kerja-route';
-import rekananRoutes from '@/routes/keuangan/rekanan-route'
-import kasmasukRoutes from '@/routes/keuangan/kas-masuk-route'
-import kaskeluarRoutes from '@/routes/keuangan/kas-keluar-route'
-import penyesuaianRoutes from  '@/routes/keuangan/penyesuaian-route'
+
 import checkUpRoutes from '@/routes/mcu/mcu-route'
 
 const app = express();
@@ -90,19 +85,14 @@ app.use('/pasien-polisitemi', pasienPolisitemiRoutes);
 app.use('/bank-darah', bankDarahRoutes);
 app.use('/service-cost', serviceCostRoutes);
 
-app.use('/api/coa', coaRoutes); 
-app.use('/api/program-kerja', programkerjaRoutes); 
-app.use('/api/rekanan', rekananRoutes); 
-app.use('/api/kas-masuk', kasmasukRoutes); 
-app.use('/api/kas-keluar', kaskeluarRoutes);
-app.use('/api/penyesuaian', penyesuaianRoutes);
-
 app.use('/check-up', checkUpRoutes);
 
 
 
 
-
+app.get("/", (_req, res) => {
+  res.json({ status: "API OK" });
+});
 
 
 
