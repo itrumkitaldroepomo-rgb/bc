@@ -1,16 +1,16 @@
-import { programKerjaRepository } from "../../repositories/keuangan/program-kerja-repository";
-import { ProgramKerjaDTO } from "../../models/http/keuangan/program-kerja-model";
+import { programKerjaRepository } from '../../repositories/keuangan/program-kerja-repository';
+import { ProgramKerjaDTO } from '../../models/http/keuangan/program-kerja-model';
 
 export const programKerjaService = {
-   async create(data: ProgramKerjaDTO) {
+  async create(data: ProgramKerjaDTO) {
     const now = new Date();
 
     // Bentuk objek lengkap sesuai dengan tipe yang diharapkan repository
     const completeData = {
       kode: data.kode,
       nama_program: data.nama_program,
-      keterangan: data.keterangan ?? "",
-      picId: data.picId ?? null, 
+      keterangan: data.keterangan ?? '',
+      picId: data.picId ?? null,
       created_at: now,
       updated_at: now,
       deleted_at: null

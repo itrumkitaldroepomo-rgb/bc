@@ -1,5 +1,5 @@
-import { RekananRepository } from "../../repositories/keuangan/rekanan-repository";
-import { Rekanan } from "../../models/http/keuangan/rekanan-model";
+import { RekananRepository } from '../../repositories/keuangan/rekanan-repository';
+import { Rekanan } from '../../models/http/keuangan/rekanan-model';
 
 export class RekananService {
   private repository = new RekananRepository();

@@ -1,6 +1,7 @@
 import 'express-async-errors';
 // !express-async-errors must be on top (before import express)
 import express from 'express';
+import corsMiddleware from '../configs/cors';
 
 import {
   globalErrorMiddleware,
@@ -39,8 +40,7 @@ import pasienPolisitemiRoutes from '@/routes/master/pasien-polisitemi-route';
 import bankDarahRoutes from '@/routes/master/bank-darah-route';
 import serviceCostRoutes from '@/routes/master/service-cost-route';
 
-
-import checkUpRoutes from '@/routes/mcu/mcu-route'
+import checkUpRoutes from '@/routes/mcu/mcu-route';
 
 const app = express();
 
@@ -51,6 +51,7 @@ app.use(express.json());
 app.use(cors);
 app.use(reqLoggerMiddleware);
 
+app.use(corsMiddleware);
 /**----------------------
  *    ROUTES HANDLING
  *------------------------**/
@@ -87,14 +88,9 @@ app.use('/service-cost', serviceCostRoutes);
 
 app.use('/check-up', checkUpRoutes);
 
-
-
-
-app.get("/", (_req, res) => {
-  res.json({ status: "API OK" });
+app.get('/', (_req, res) => {
+  res.json({ status: 'API OK' });
 });
-
-
 
 /**----------------------
  *    GLOBAL HANDLING

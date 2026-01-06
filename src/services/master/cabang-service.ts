@@ -1,6 +1,10 @@
 import { HTTPException } from '@/exceptions/http-exception';
 import { HTTPResponse } from '@/libs/http';
-import { CreateCabangModel, UpdateCabangModel, PaginationQuery } from '@/models/http/master/cabang-model';
+import {
+  CreateCabangModel,
+  UpdateCabangModel,
+  PaginationQuery
+} from '@/models/http/master/cabang-model';
 import * as cabangRepository from '@/repositories/master/cabang-repository';
 import { StatusCodes } from 'http-status-codes';
 

@@ -1,5 +1,8 @@
 import db from '@/externals/db';
-import { CreateServiceCostModel, UpdateServiceCostModel } from '@/models/http/master/service-cost-model';
+import {
+  CreateServiceCostModel,
+  UpdateServiceCostModel
+} from '@/models/http/master/service-cost-model';
 
 export const createServiceCost = async (payload: CreateServiceCostModel & { kode: string }) => {
   return await db.serviceCost.create({ data: payload });

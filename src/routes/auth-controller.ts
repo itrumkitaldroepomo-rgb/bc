@@ -1,11 +1,11 @@
-import { Request, Response } from "express";
-import { AuthService } from "../services/auth-service";
+import { Request, Response } from 'express';
+import { AuthService } from '../services/auth-service';
 
 export const AuthController = {
   register: async (req: Request, res: Response) => {
     try {
       const result = await AuthService.register(req.body);
-      res.json({ message: "Registered successfully", user: result });
+      res.json({ message: 'Registered successfully', user: result });
     } catch (err: any) {
       res.status(400).json({ error: err.message });
     }
@@ -25,7 +25,7 @@ export const AuthController = {
     try {
       const userId = (req as any).user.kode;
       const user = await AuthService.getProfile(userId);
-      res.json({ message: "Welcome to dashboard", user });
+      res.json({ message: 'Welcome to dashboard', user });
     } catch (err: any) {
       res.status(400).json({ error: err.message });
     }
@@ -33,6 +33,6 @@ export const AuthController = {
 
   logout: async (_req: Request, res: Response) => {
     // Logout di client side cukup hapus token
-    res.json({ message: "Logout successful (client-side token delete)" });
-  },
+    res.json({ message: 'Logout successful (client-side token delete)' });
+  }
 };

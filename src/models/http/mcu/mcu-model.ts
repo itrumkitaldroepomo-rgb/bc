@@ -44,8 +44,6 @@ export interface CreatePasien {
   updated_at?: Date;
 }
 
-
-
 export interface CreateRegPeriksa {
   no_reg: string;
   no_rawat: string;

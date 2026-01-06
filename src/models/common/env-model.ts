@@ -33,8 +33,4 @@ export const envModelValidator = z.object({
    *    JWT ENV
    *------------------------**/
   JWT_SECRET: z.string().trim().min(16)
-
-
-
-  
 });

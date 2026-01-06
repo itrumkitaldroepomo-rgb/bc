@@ -2,7 +2,10 @@ import { handleHTTPResponse } from '@/libs/http';
 import { mustAuthMiddleware } from '@/middlewares/auth-middleware';
 import { validatePayloadMiddleware } from '@/middlewares/validator-middleware';
 import { paginationQueryValidator } from '@/models/common/pagination-model';
-import { createCabangModelValidator, updateCabangModelValidator } from '@/models/http/master/cabang-model';
+import {
+  createCabangModelValidator,
+  updateCabangModelValidator
+} from '@/models/http/master/cabang-model';
 import {
   createCabangService,
   deleteCabangService,

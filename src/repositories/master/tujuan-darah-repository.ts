@@ -1,5 +1,8 @@
 import db from '@/externals/db';
-import { CreateTujuanDarahModel, UpdateTujuanDarahModel } from '@/models/http/master/tujuan-darah-model';
+import {
+  CreateTujuanDarahModel,
+  UpdateTujuanDarahModel
+} from '@/models/http/master/tujuan-darah-model';
 
 export const createTujuanDarah = async (payload: CreateTujuanDarahModel & { kode: string }) => {
   return await db.tujuanDarah.create({ data: payload });

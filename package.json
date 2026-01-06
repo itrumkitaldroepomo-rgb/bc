@@ -4,7 +4,7 @@
   "description": "Backend template for Genics, using Express framework.",
   "main": "src/server.ts",
   "scripts": {
-    "build": "tsup",
+    "build": "tsc -p tsconfig.build.json",
     "lint": "eslint . --ext .ts --fix",
     "clean": "rimraf dist coverage",
     "format": "prettier --write .",

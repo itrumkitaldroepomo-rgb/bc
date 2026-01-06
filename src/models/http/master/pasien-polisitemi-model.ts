@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { agamaEnum, golonganDarahEnum, jenisKelaminEnum, rhesusEnum } from '../../common/enum-model';
+import {
+  agamaEnum,
+  golonganDarahEnum,
+  jenisKelaminEnum,
+  rhesusEnum
+} from '../../common/enum-model';
 import { paginationQueryValidator } from '../../common/pagination-model';
 
 export const createPasienPolisitemiModelValidator = z.object({

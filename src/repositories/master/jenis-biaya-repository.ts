@@ -1,5 +1,8 @@
 import db from '@/externals/db';
-import { CreateJenisBiayaModel, UpdateJenisBiayaModel } from '@/models/http/master/jenis-biaya-model';
+import {
+  CreateJenisBiayaModel,
+  UpdateJenisBiayaModel
+} from '@/models/http/master/jenis-biaya-model';
 
 export const createJenisBiaya = async (payload: CreateJenisBiayaModel & { kode: string }) => {
   return await db.jenisBiaya.create({ data: payload });

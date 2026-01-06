@@ -5,8 +5,7 @@ import {
   JenisKelamin,
   Rhesus,
   JenisBankDarah,
-  JenisBarang,
-
+  JenisBarang
 } from '@prisma/client';
 
 export const agamaEnum = z.nativeEnum(Agama);

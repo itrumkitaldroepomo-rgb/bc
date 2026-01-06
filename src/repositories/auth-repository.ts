@@ -1,7 +1,7 @@
-import  db  from '@/externals/db'; // pastikan prisma sudah dikonfigurasi
+import db from '@/externals/db'; // pastikan prisma sudah dikonfigurasi
 import { Prisma } from '@prisma/client';
 
-import { LoginModel } from "../models/http/auth-model";
+import { LoginModel } from '../models/http/auth-model';
 
 export const UserRepository = {
   findByKode: async (kode: string) => {
@@ -14,5 +14,5 @@ export const UserRepository = {
 
   findById: async (kode: string) => {
     return db.petugas.findUnique({ where: { kode } });
-  },
+  }
 };

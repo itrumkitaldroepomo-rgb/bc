@@ -1,7 +1,7 @@
 // services/kasmasuk-service.ts
-import { PrismaClient } from "@prisma/client";
-import { KasMasukCreateDTO, KasMasukUpdateDTO } from "@/models/http/keuangan/kas-masuk-model";
-import { kasMasukRepository } from "@/repositories/keuangan/kas-masuk-repository";
+import { PrismaClient } from '@prisma/client';
+import { KasMasukCreateDTO, KasMasukUpdateDTO } from '@/models/http/keuangan/kas-masuk-model';
+import { kasMasukRepository } from '@/repositories/keuangan/kas-masuk-repository';
 
 const prisma = new PrismaClient();
 
@@ -23,13 +23,11 @@ export class KasMasukService {
       // Validasi kode_program (FK ke programKerja)
       let kodeProgramValid: string | undefined = undefined;
       if (payload.kode_program) {
-        const program = await tx.programKerja.findUnique({ 
-          where: { kode: payload.kode_program } 
+        const program = await tx.programKerja.findUnique({
+          where: { kode: payload.kode_program }
         });
         if (!program) {
-          throw new Error(
-            `Kode program "${payload.kode_program}" tidak valid.`
-          );
+          throw new Error(`Kode program "${payload.kode_program}" tidak valid.`);
         }
         kodeProgramValid = program.kode;
       }
@@ -52,10 +50,10 @@ export class KasMasukService {
           rekning_kas: payload.rekning_kas,
           transaksi: payload.transaksi,
           nominal: payload.nominal,
-          keterangan: payload.keterangan ?? "",
+          keterangan: payload.keterangan ?? '',
           tgl: payload.tgl ? new Date(payload.tgl) : new Date(),
           kode_program: kodeProgramValid,
-          nama_akun: payload.nama_akun ?? "",
+          nama_akun: payload.nama_akun ?? ''
         },
         tx
       );
@@ -64,41 +62,39 @@ export class KasMasukService {
       await tx.generalLeadge.create({
         data: {
           kode: kas.kode,
-          no_dokumen: kas.dokumen ?? "",
-          program_kerja: kas.program_kerja ?? "",
-          referensi: kas.ref_an ?? "",
+          no_dokumen: kas.dokumen ?? '',
+          program_kerja: kas.program_kerja ?? '',
+          referensi: kas.ref_an ?? '',
           coa_transaksi: coa?.kd_coa ?? null,
           nominal_debit: String(payload.nominal),
-          nominal_kredit: "0",
-          keterangan: kas.keterangan ?? "",
-          saldo_awal: "Tidak",
-          dibayarkan_ke: "",
-          rekening_kas: kas.rekning_kas ?? "",
+          nominal_kredit: '0',
+          keterangan: kas.keterangan ?? '',
+          saldo_awal: 'Tidak',
+          dibayarkan_ke: '',
+          rekening_kas: kas.rekning_kas ?? '',
           kode_transaksi: kas.kode,
           nominal_rp: String(payload.nominal),
-          lawan_transaksi: "",
-          terima_Dari: "",
+          lawan_transaksi: '',
+          terima_Dari: '',
           bs: String(payload.nominal),
           pl: String(payload.nominal),
-          inventory: "",
-          hutang: "",
-          piutang: "",
+          inventory: '',
+          hutang: '',
+          piutang: '',
           tgl: kas.tgl ?? new Date(),
-          nama_akun: coa?.nama_akun ?? kas.nama_akun ?? "",
-        },
+          nama_akun: coa?.nama_akun ?? kas.nama_akun ?? ''
+        }
       });
 
       // Update/Upsert TrialBalance - PENTING: INCREMENT nominal, jangan replace!
       if (coa) {
         const nominalBaru = parseFloat(
-          String(payload.nominal)
-            .replace(/\./g, '')
-            .replace(/,/g, '.')
+          String(payload.nominal).replace(/\./g, '').replace(/,/g, '.')
         );
 
         // KAS MASUK SELALU DEBIT
         const existing = await tx.trialBalance.findFirst({
-          where: { coaId: coa.kd_coa },
+          where: { coaId: coa.kd_coa }
         });
 
         if (!existing) {
@@ -117,8 +113,8 @@ export class KasMasukService {
               pos_saldo: coa.possaldo,
               pos_laporan: coa.poslaporan,
               created_at: new Date(),
-              updated_at: new Date(),
-            },
+              updated_at: new Date()
+            }
           });
         } else {
           // ✅ FIX: GUNAKAN INCREMENT untuk menambah nominal
@@ -127,10 +123,10 @@ export class KasMasukService {
             data: {
               kode: kas.kode,
               debet: {
-                increment: nominalBaru, // ✅ TAMBAH ke saldo lama, bukan replace
+                increment: nominalBaru // ✅ TAMBAH ke saldo lama, bukan replace
               },
-              updated_at: new Date(),
-            },
+              updated_at: new Date()
+            }
           });
         }
       }
@@ -159,34 +155,35 @@ export class KasMasukService {
         newCoa =
           (await tx.coa.findUnique({ where: { nama_akun: payload.nama_akun } })) ??
           (await tx.coa.findUnique({ where: { kd_coa: payload.nama_akun } }));
-        if (!newCoa) throw new Error(`COA dengan identifier "${payload.nama_akun}" tidak ditemukan`);
+        if (!newCoa)
+          throw new Error(`COA dengan identifier "${payload.nama_akun}" tidak ditemukan`);
       } else {
         newCoa = oldCoa;
       }
 
       // ROLLBACK TrialBalance lama HANYA jika COA berubah
       if (oldCoa && newCoa && oldCoa.kd_coa !== newCoa.kd_coa) {
-        const oldNominal = parseFloat(existing.nominal ?? "0");
+        const oldNominal = parseFloat(existing.nominal ?? '0');
 
         await tx.trialBalance.update({
           where: { coaId: oldCoa.kd_coa },
           data: {
             debet: { decrement: oldNominal }, // ✅ KURANGI dari saldo lama
-            updated_at: new Date(),
-          },
+            updated_at: new Date()
+          }
         });
 
         // Cek apakah masih ada transaksi lain
         const countOldCoa = await tx.generalLeadge.count({
           where: {
             coa_transaksi: oldCoa.kd_coa,
-            kode_transaksi: { not: kode },
-          },
+            kode_transaksi: { not: kode }
+          }
         });
 
         if (countOldCoa === 0) {
           await tx.trialBalance.deleteMany({
-            where: { coaId: oldCoa.kd_coa },
+            where: { coaId: oldCoa.kd_coa }
           });
         }
       }
@@ -194,30 +191,30 @@ export class KasMasukService {
       // Update KasMasuk
       const updated = await kasMasukRepository.update(kode, payload as any, tx);
 
-      const finalNominal = payload.nominal ?? existing.nominal ?? "0";
+      const finalNominal = payload.nominal ?? existing.nominal ?? '0';
 
       // Update GeneralLeadge
       await tx.generalLeadge.updateMany({
         where: { kode_transaksi: kode },
         data: {
-          program_kerja: payload.program_kerja ?? existing.program_kerja ?? "",
-          referensi: payload.ref_an ?? existing.ref_an ?? "",
+          program_kerja: payload.program_kerja ?? existing.program_kerja ?? '',
+          referensi: payload.ref_an ?? existing.ref_an ?? '',
           coa_transaksi: newCoa ? newCoa.kd_coa : null,
           nominal_debit: String(finalNominal),
-          nominal_kredit: "0",
-          rekening_kas: payload.rekning_kas ?? existing.rekning_kas ?? "",
+          nominal_kredit: '0',
+          rekening_kas: payload.rekning_kas ?? existing.rekning_kas ?? '',
           nominal_rp: String(finalNominal),
           bs: String(finalNominal),
           pl: String(finalNominal),
-          keterangan: payload.keterangan ?? existing.keterangan ?? "",
-          nama_akun: newCoa ? newCoa.nama_akun : (payload.nama_akun ?? existing.nama_akun ?? ""),
-          tgl: payload.tgl ? new Date(payload.tgl as string) : existing.tgl ?? new Date(),
-        },
+          keterangan: payload.keterangan ?? existing.keterangan ?? '',
+          nama_akun: newCoa ? newCoa.nama_akun : (payload.nama_akun ?? existing.nama_akun ?? ''),
+          tgl: payload.tgl ? new Date(payload.tgl as string) : (existing.tgl ?? new Date())
+        }
       });
 
       // Update TrialBalance
       if (newCoa) {
-        const oldNominal = parseFloat(existing.nominal ?? "0");
+        const oldNominal = parseFloat(existing.nominal ?? '0');
         const newNominal = parseFloat(String(finalNominal));
 
         if (oldCoa && oldCoa.kd_coa === newCoa.kd_coa) {
@@ -230,8 +227,8 @@ export class KasMasukService {
               kode: updated.kode,
               nama_akun: newCoa.nama_akun,
               debet: { increment: delta }, // ✅ TAMBAH/KURANGI sesuai delta
-              updated_at: new Date(),
-            },
+              updated_at: new Date()
+            }
           });
         } else {
           // COA BERUBAH - Upsert
@@ -250,7 +247,7 @@ export class KasMasukService {
               pos_saldo: newCoa.possaldo,
               pos_laporan: newCoa.poslaporan,
               created_at: new Date(),
-              updated_at: new Date(),
+              updated_at: new Date()
             },
             update: {
               kode: updated.kode,
@@ -260,15 +257,15 @@ export class KasMasukService {
               pos_saldo: newCoa.possaldo,
               pos_laporan: newCoa.poslaporan,
               debet: { increment: newNominal }, // ✅ INCREMENT, bukan SET
-              updated_at: new Date(),
-            },
+              updated_at: new Date()
+            }
           });
         }
       }
 
       // Hitung total
       const totalTrialBalance = await tx.trialBalance.aggregate({
-        _sum: { debet: true, kredit: true },
+        _sum: { debet: true, kredit: true }
       });
 
       const totalDebet = totalTrialBalance._sum.debet || 0;
@@ -281,8 +278,8 @@ export class KasMasukService {
           totalDebet,
           totalKredit,
           saldoAkhir,
-          balanced: totalDebet === totalKredit,
-        },
+          balanced: totalDebet === totalKredit
+        }
       };
     });
   }
@@ -291,7 +288,7 @@ export class KasMasukService {
     return await prisma.$transaction(async (tx) => {
       const oldKas = await tx.kasMasuk.findUnique({
         where: { kode },
-        select: { nama_akun: true, nominal: true },
+        select: { nama_akun: true, nominal: true }
       });
 
       if (!oldKas) {
@@ -304,44 +301,44 @@ export class KasMasukService {
 
       // Cari COA untuk mendapat kd_coa
       const coa = await tx.coa.findUnique({
-        where: { nama_akun: oldKas.nama_akun },
+        where: { nama_akun: oldKas.nama_akun }
       });
 
       // ROLLBACK TrialBalance - kurangi nominal yang dihapus
       if (coa) {
-        const nominalDihapus = parseFloat(oldKas.nominal ?? "0");
+        const nominalDihapus = parseFloat(oldKas.nominal ?? '0');
 
         await tx.trialBalance.update({
           where: { coaId: coa.kd_coa },
           data: {
             debet: { decrement: nominalDihapus }, // ✅ KURANGI dari saldo
-            updated_at: new Date(),
-          },
+            updated_at: new Date()
+          }
         });
 
         // Cek apakah masih ada transaksi lain
         const countCoa = await tx.generalLeadge.count({
           where: {
             coa_transaksi: coa.kd_coa,
-            kode_transaksi: { not: kode },
-          },
+            kode_transaksi: { not: kode }
+          }
         });
 
         if (countCoa === 0) {
           await tx.trialBalance.deleteMany({
-            where: { coaId: coa.kd_coa },
+            where: { coaId: coa.kd_coa }
           });
         }
       }
 
       // Hapus dari generalLedger
       const deletedGL = await tx.generalLeadge.deleteMany({
-        where: { kode_transaksi: kode },
+        where: { kode_transaksi: kode }
       });
 
       // Hapus dari kasMasuk
       const deletedKasMasuk = await tx.kasMasuk.deleteMany({
-        where: { kode },
+        where: { kode }
       });
 
       return {
@@ -349,8 +346,8 @@ export class KasMasukService {
         stats: {
           kasMasuk: deletedKasMasuk.count,
           generalLeadge: deletedGL.count,
-          trialBalance: 1,
-        },
+          trialBalance: 1
+        }
       };
     });
   }

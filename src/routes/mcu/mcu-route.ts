@@ -1,11 +1,11 @@
-import { Router } from "express";
-import { PendaftaranMCUService } from "@/services/mcu/mcu-service";
+import { Router } from 'express';
+import { PendaftaranMCUService } from '@/services/mcu/mcu-service';
 
 const router = Router();
 const service = new PendaftaranMCUService();
 
 // GET all
-router.get("/", async (_req, res) => {
+router.get('/', async (_req, res) => {
   try {
     const result = await service.getAllMCU();
     res.json(result);
@@ -15,7 +15,7 @@ router.get("/", async (_req, res) => {
 });
 
 // GET by kode
-router.get("/:kode", async (req, res) => {
+router.get('/:kode', async (req, res) => {
   try {
     const result = await service.getMCUByKode(req.params.kode);
     res.json(result);
@@ -25,26 +25,26 @@ router.get("/:kode", async (req, res) => {
 });
 
 // POST create full registration
-router.post("/", async (_req, res) => {
+router.post('/', async (_req, res) => {
   try {
     const { pasien, regData, mcuData } = _req.body;
 
     if (!pasien || !regData || !mcuData) {
       return res.status(400).json({
-        error: "Body harus berisi pasien, regData, dan mcuData",
+        error: 'Body harus berisi pasien, regData, dan mcuData'
       });
     }
 
     const result = await service.registerMCU(pasien, regData, mcuData);
-   return res.json(result);
+    return res.json(result);
   } catch (error: any) {
     console.error(error);
-   return res.status(400).json({ error: error.message });
+    return res.status(400).json({ error: error.message });
   }
 });
 
 // PUT update MCU
-router.put("/:kode", async (req, res) => {
+router.put('/:kode', async (req, res) => {
   try {
     const result = await service.updateMCU(req.params.kode, req.body);
     res.json(result);
@@ -54,7 +54,7 @@ router.put("/:kode", async (req, res) => {
 });
 
 // DELETE MCU
-router.delete("/:kode", async (req, res) => {
+router.delete('/:kode', async (req, res) => {
   try {
     const result = await service.deleteMCU(req.params.kode);
     res.json(result);

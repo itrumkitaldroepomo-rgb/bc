@@ -1,13 +1,13 @@
 {
-    "functions": {
+  "functions": {
     "src/api/index.ts": {
       "runtime": "nodejs18.x"
     }
   },
-   "routes": [
+  "routes": [
     {
-        "src": "/(.*)",
-        "dest": "src/api/index.ts"
+      "src": "/(.*)",
+      "dest": "src/api/index.ts"
     }
-   ]
+  ]
 }

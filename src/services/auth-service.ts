@@ -55,7 +55,7 @@ export class AuthService {
       if (!petugas) {
         return new HTTPResponse()
           .withStatus(StatusCodes.UNAUTHORIZED)
-          .withMessage("Kode atau password salah");
+          .withMessage('Kode atau password salah');
       }
 
       const isPasswordMatch = await compareBcrypt(payload.password, petugas.password);
@@ -63,7 +63,7 @@ export class AuthService {
       if (!isPasswordMatch) {
         return new HTTPResponse()
           .withStatus(StatusCodes.UNAUTHORIZED)
-          .withMessage("Kode atau password salah");
+          .withMessage('Kode atau password salah');
       }
 
       const { password: _, ...petugasData } = petugas;
@@ -71,19 +71,19 @@ export class AuthService {
       const token = signJWT({
         kode: petugas.kode,
         nama: petugas.nama,
-        kode_cabang: petugas.cabang.kode,
+        kode_cabang: petugas.cabang.kode
       });
 
       return new HTTPResponse()
         .withStatus(StatusCodes.OK)
-        .withMessage("Login successful")
+        .withMessage('Login successful')
         .withData({ petugas: petugasData, token });
     } catch (error: any) {
-      console.error("Error in AuthService.login:", error);
+      console.error('Error in AuthService.login:', error);
 
       return new HTTPResponse()
         .withStatus(StatusCodes.INTERNAL_SERVER_ERROR)
-        .withMessage("Terjadi kesalahan server");
+        .withMessage('Terjadi kesalahan server');
     }
   }
 }

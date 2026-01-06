@@ -1,15 +1,11 @@
-import { PendaftaranMCURepository } from "@/repositories/mcu/mcu-repository";
-import { CreatePasien, CreateRegPeriksa, CreatePendaftaranMCU } from "@/models/http/mcu/mcu-model";
+import { PendaftaranMCURepository } from '@/repositories/mcu/mcu-repository';
+import { CreatePasien, CreateRegPeriksa, CreatePendaftaranMCU } from '@/models/http/mcu/mcu-model';
 
 export class PendaftaranMCUService {
   constructor(private repo = new PendaftaranMCURepository()) {}
 
   // ================= REGISTER MCU =================
-  registerMCU(
-    pasienData: CreatePasien,
-    regData: CreateRegPeriksa,
-    mcuData: CreatePendaftaranMCU
-  ) {
+  registerMCU(pasienData: CreatePasien, regData: CreateRegPeriksa, mcuData: CreatePendaftaranMCU) {
     return this.repo.createFullRegistration(pasienData, regData, mcuData);
   }
 

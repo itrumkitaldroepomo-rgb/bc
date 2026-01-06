@@ -8,8 +8,6 @@
     "noImplicitAny": true,
     "strictNullChecks": true,
     "strictFunctionTypes": true,
-    "rootDir": "./src",
-    "outDir": "./dist",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "noImplicitReturns": true,
@@ -22,15 +20,15 @@
     "noUnusedParameters": true,
     "skipLibCheck": true,
     "sourceMap": true,
-    
+
     "types": ["node", "express"],
-     "typeRoots": ["./node_modules/@types", "./src/types"],
-    
-    "baseUrl": "./src",  
+    "typeRoots": ["./node_modules/@types", "./src/types"],
+
+    "baseUrl": "./src",
     "paths": {
       "@/*": ["*"]
     }
   },
-    "include": ["src"],
-    "exclude": ["node_modules", "dist"],
+  "include": ["src/**/*.ts", "prisma/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
 }

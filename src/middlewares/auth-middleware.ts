@@ -31,4 +31,3 @@ export const mustAuthMiddleware: Middleware = async (req, _, next) => {
     return next(err);
   }
 };
-

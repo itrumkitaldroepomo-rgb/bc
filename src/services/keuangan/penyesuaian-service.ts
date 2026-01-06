@@ -1,5 +1,8 @@
-import { PenyesuaianCreateDTO, PenyesuaianUpdateDTO } from "@/models/http/keuangan/penyesuaian-model";
-import { PrismaClient } from "@prisma/client";
+import {
+  PenyesuaianCreateDTO,
+  PenyesuaianUpdateDTO
+} from '@/models/http/keuangan/penyesuaian-model';
+import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -7,7 +10,7 @@ export class PenyesuaianService {
   // 🔹 Ambil semua data
   async getAll() {
     return prisma.penyesuaian.findMany({
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' }
     });
   }
 
@@ -20,11 +23,11 @@ export class PenyesuaianService {
   async create(payload: PenyesuaianCreateDTO) {
     return await prisma.$transaction(async (tx) => {
       if (!payload.transaksi_coa) {
-        throw new Error("transaksi_coa wajib diisi (kd_coa)");
+        throw new Error('transaksi_coa wajib diisi (kd_coa)');
       }
 
       const coa = await tx.coa.findUnique({
-        where: { kd_coa: payload.transaksi_coa },
+        where: { kd_coa: payload.transaksi_coa }
       });
       if (!coa) throw new Error(`COA dengan kode akun "${payload.transaksi_coa}" tidak ditemukan`);
 
@@ -46,7 +49,7 @@ export class PenyesuaianService {
           kode: payload.kode,
           dokumen: payload.dokumen,
           program_kerja: payload.program_kerja,
-          ref_bayar: payload.ref_bayar ?? "",
+          ref_bayar: payload.ref_bayar ?? '',
           transaksi_coa: coa.kd_coa,
           nominal_debit: payload.nominal_debit,
           nominal_kredit: payload.nominal_kredit,
@@ -54,45 +57,49 @@ export class PenyesuaianService {
           jenis_saldo: payload.jenis_saldo,
           tgl: tglPenyesuaian,
           kode_program: payload.kode_program ? payload.kode_program : null,
-          nama_akun: coa.nama_akun,
-        },
+          nama_akun: coa.nama_akun
+        }
       });
 
       // 2️⃣ Simpan ke GeneralLeadge (FK ke Coa.nama_akun)
       await tx.generalLeadge.create({
         data: {
           kode: penyesuaian.kode,
-          no_dokumen: penyesuaian.dokumen ?? "",
-          program_kerja: penyesuaian.program_kerja ?? "",
-          referensi: penyesuaian.ref_bayar ?? "",
+          no_dokumen: penyesuaian.dokumen ?? '',
+          program_kerja: penyesuaian.program_kerja ?? '',
+          referensi: penyesuaian.ref_bayar ?? '',
           coa_transaksi: coa.kd_coa, // FK ke Coa.nama_akun
-          nominal_debit: String(penyesuaian.nominal_debit || "0"),
-          nominal_kredit: String(penyesuaian.nominal_kredit || "0"),
-          keterangan: penyesuaian.keterangan ?? "",
-          saldo_awal: penyesuaian.jenis_saldo === "SaldoAwal" ? "Ya" : "Tidak",
+          nominal_debit: String(penyesuaian.nominal_debit || '0'),
+          nominal_kredit: String(penyesuaian.nominal_kredit || '0'),
+          keterangan: penyesuaian.keterangan ?? '',
+          saldo_awal: penyesuaian.jenis_saldo === 'SaldoAwal' ? 'Ya' : 'Tidak',
           nama_akun: coa.nama_akun,
           tgl: tglPenyesuaian,
           kode_penyesuaian: penyesuaian.kode,
-          rekening_kas: "",
+          rekening_kas: '',
           kode_transaksi: penyesuaian.kode,
-          nominal_rp:  String(penyesuaian.nominal_debit || "0"),
-          lawan_transaksi: "",
+          nominal_rp: String(penyesuaian.nominal_debit || '0'),
+          lawan_transaksi: '',
           kode_program: penyesuaian.kode_program ? penyesuaian.kode_program : null,
-          dibayarkan_ke: "",
-          terima_Dari: "",
-          bs:  String(penyesuaian.nominal_debit || "0"),
-          pl:  String(penyesuaian.nominal_debit || "0"),
-          inventory: "",
-          hutang: "",
-          piutang: "",
-        },
+          dibayarkan_ke: '',
+          terima_Dari: '',
+          bs: String(penyesuaian.nominal_debit || '0'),
+          pl: String(penyesuaian.nominal_debit || '0'),
+          inventory: '',
+          hutang: '',
+          piutang: ''
+        }
       });
 
       // 3️⃣ Simpan / update TrialBalance
-      const saDebet = penyesuaian.jenis_saldo === "SaldoAwal" ? parseFloat(penyesuaian.nominal_debit || "0") : 0;
-      const saKredit = penyesuaian.jenis_saldo === "SaldoAwal" ? parseFloat(penyesuaian.nominal_kredit || "0") : 0;
-      const debet = penyesuaian.jenis_saldo !== "SaldoAwal" ? parseFloat(penyesuaian.nominal_debit || "0") : 0;
-      const kredit = penyesuaian.jenis_saldo !== "SaldoAwal" ? parseFloat(penyesuaian.nominal_kredit || "0") : 0;
+      const saDebet =
+        penyesuaian.jenis_saldo === 'SaldoAwal' ? parseFloat(penyesuaian.nominal_debit || '0') : 0;
+      const saKredit =
+        penyesuaian.jenis_saldo === 'SaldoAwal' ? parseFloat(penyesuaian.nominal_kredit || '0') : 0;
+      const debet =
+        penyesuaian.jenis_saldo !== 'SaldoAwal' ? parseFloat(penyesuaian.nominal_debit || '0') : 0;
+      const kredit =
+        penyesuaian.jenis_saldo !== 'SaldoAwal' ? parseFloat(penyesuaian.nominal_kredit || '0') : 0;
 
       await tx.trialBalance.upsert({
         where: { coaId: coa.kd_coa },
@@ -107,7 +114,7 @@ export class PenyesuaianService {
           kategori1: coa.kategori_1,
           kategori2: coa.kategori_2,
           pos_saldo: coa.possaldo,
-          pos_laporan: coa.poslaporan,
+          pos_laporan: coa.poslaporan
         },
         update: {
           // increment sesuai jenis saldo
@@ -115,8 +122,8 @@ export class PenyesuaianService {
           saKredit: saKredit > 0 ? saKredit : undefined,
           debet: { increment: debet },
           kredit: { increment: kredit },
-          updated_at: new Date(),
-        },
+          updated_at: new Date()
+        }
       });
 
       return penyesuaian;
@@ -131,37 +138,44 @@ export class PenyesuaianService {
       // 1️⃣ Update Penyesuaian
       const updated = await tx.penyesuaian.update({
         where: { kode },
-        data: { ...payload, tgl: tglPenyesuaian },
+        data: { ...payload, tgl: tglPenyesuaian }
       });
 
       const coa = payload.transaksi_coa
         ? await tx.coa.findUnique({ where: { kd_coa: payload.transaksi_coa } })
         : await tx.coa.findUnique({ where: { kd_coa: updated.transaksi_coa } });
 
-      if (!coa) throw new Error(`COA dengan kode akun "${payload.transaksi_coa ?? updated.transaksi_coa}" tidak ditemukan`);
+      if (!coa)
+        throw new Error(
+          `COA dengan kode akun "${payload.transaksi_coa ?? updated.transaksi_coa}" tidak ditemukan`
+        );
 
       // 2️⃣ Update GeneralLeadge (pakai nama_akun agar FK valid)
       await tx.generalLeadge.updateMany({
         where: { kode: kode },
         data: {
-          program_kerja: updated.program_kerja ?? "",
-          referensi: updated.ref_bayar ?? "",
+          program_kerja: updated.program_kerja ?? '',
+          referensi: updated.ref_bayar ?? '',
           coa_transaksi: coa.kd_coa, // FK valid
-          nominal_debit: String(updated.nominal_debit || "0"),
-          nominal_kredit: String(updated.nominal_kredit || "0"),
-          keterangan: updated.keterangan ?? "",
-          saldo_awal: updated.jenis_saldo === "SaldoAwal" ? "Ya" : "Tidak",
+          nominal_debit: String(updated.nominal_debit || '0'),
+          nominal_kredit: String(updated.nominal_kredit || '0'),
+          keterangan: updated.keterangan ?? '',
+          saldo_awal: updated.jenis_saldo === 'SaldoAwal' ? 'Ya' : 'Tidak',
           nama_akun: coa.nama_akun,
-          nominal_rp: String(updated.nominal_debit || "0"),
-          tgl: tglPenyesuaian,
-        },
+          nominal_rp: String(updated.nominal_debit || '0'),
+          tgl: tglPenyesuaian
+        }
       });
 
       // 3️⃣ Update TrialBalance berdasarkan coaId
-      const saDebet = updated.jenis_saldo === "SaldoAwal" ? parseFloat(updated.nominal_debit || "0") : 0;
-      const saKredit = updated.jenis_saldo === "SaldoAwal" ? parseFloat(updated.nominal_kredit || "0") : 0;
-      const debet = updated.jenis_saldo !== "SaldoAwal" ? parseFloat(updated.nominal_debit || "0") : 0;
-      const kredit = updated.jenis_saldo !== "SaldoAwal" ? parseFloat(updated.nominal_kredit || "0") : 0;
+      const saDebet =
+        updated.jenis_saldo === 'SaldoAwal' ? parseFloat(updated.nominal_debit || '0') : 0;
+      const saKredit =
+        updated.jenis_saldo === 'SaldoAwal' ? parseFloat(updated.nominal_kredit || '0') : 0;
+      const debet =
+        updated.jenis_saldo !== 'SaldoAwal' ? parseFloat(updated.nominal_debit || '0') : 0;
+      const kredit =
+        updated.jenis_saldo !== 'SaldoAwal' ? parseFloat(updated.nominal_kredit || '0') : 0;
 
       await tx.trialBalance.upsert({
         where: { coaId: coa.kd_coa },
@@ -176,15 +190,15 @@ export class PenyesuaianService {
           kategori1: coa.kategori_1,
           kategori2: coa.kategori_2,
           pos_saldo: coa.possaldo,
-          pos_laporan: coa.poslaporan,
+          pos_laporan: coa.poslaporan
         },
         update: {
           saDebet,
           saKredit,
           debet,
           kredit,
-          updated_at: new Date(),
-        },
+          updated_at: new Date()
+        }
       });
 
       return updated;

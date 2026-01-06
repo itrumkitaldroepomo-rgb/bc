@@ -1,8 +1,8 @@
-import { trialBalanceRepository } from "@/repositories/keuangan/trial-balance-repository";
+import { trialBalanceRepository } from '@/repositories/keuangan/trial-balance-repository';
 import {
   CreateTrialBalanceModel,
-  UpdateTrialBalanceModel,
-} from "@/models/http/keuangan/trial-balance-model";
+  UpdateTrialBalanceModel
+} from '@/models/http/keuangan/trial-balance-model';
 
 export const trialBalanceService = {
   async getAll() {
@@ -11,8 +11,7 @@ export const trialBalanceService = {
 
   async getByKode(kode: string) {
     const result = await trialBalanceRepository.findByKode(kode);
-    if (!result)
-      throw new Error(`TrialBalance dengan kode ${kode} tidak ditemukan`);
+    if (!result) throw new Error(`TrialBalance dengan kode ${kode} tidak ditemukan`);
     return result;
   },
 
@@ -30,5 +29,5 @@ export const trialBalanceService = {
 
   async initializeAll() {
     return trialBalanceRepository.initializeAll();
-  },
+  }
 };
