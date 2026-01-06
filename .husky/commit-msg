@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+
+export FORCE_COLOR=1
+
+pnpm commitlint --edit $1

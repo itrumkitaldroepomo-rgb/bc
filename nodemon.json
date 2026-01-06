@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/nodemon",
+  "verbose": false,
+  "ext": "ts,json,env,js,cjs,mjs",
+  "watch": ["*.ts", ".env*", "*.json"],
+  "ignore": ["node_modules/"],
+  "exec": "tsx ./src/server.ts"
+}

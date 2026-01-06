@@ -1,0 +1,1496 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+  // directUrl = env("DIRECT_URL")
+}
+
+enum JenisKelamin {
+  Pria
+  Wanita
+}
+
+enum Agama {
+  Islam
+  Kristen
+  Katholik
+  Hindu
+  Buddha
+  Konghucu
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  foto      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+enum GolonganDarah {
+  A
+  B
+  AB
+  O
+}
+
+enum Rhesus {
+  Positif @map("+")
+  Negatif @map("-")
+}
+
+enum GolonganDarahLain {
+  C
+  D
+  Negatif
+  E
+  c
+  e
+  K
+  k
+  Fya
+  Fyb
+  Jka
+  Jkb
+  M
+  N
+  S
+  P1
+  Lea
+  Leb
+  LeaDanLeb
+  ColdAglutinin
+  NonDetected
+  AllPositifPnl
+}
+
+enum JenisBarang {
+  KantongDarah
+  Buku
+  Meja
+  Kursi
+  Kertas
+  LainLain
+}
+
+enum JenisKantong {
+  Apheresis
+  DoubleBesar @map("Double Besar")
+  DoubleKecil @map("Double Kecil")
+  Quadruple
+  Single
+  Triple
+}
+
+enum UkuranKantong {
+  Small  @map("350")
+  Medium @map("450")
+  Large  @map("500")
+}
+
+enum JenisBankDarah {
+  Pemerintah
+  Swasta
+}
+model reg_periksa {
+  no_reg         String   @id @default(cuid())
+  no_rawat       String   @unique
+  tgl_registrasi DateTime
+  jam_reg        DateTime
+  kd_dokter      String
+  no_rkm_medis   String
+  kd_poli        String
+  p_jawab        String
+  almt_pj        String
+  hubunganpj     String
+  biaya_reg      String
+  stts           String
+  stts_daftar    String
+  status_lanjut  String
+  kd_pj          String
+  umurdaftar     String
+  sttsumur       String
+  status_bayar   String
+  status_poli    String
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  pasien Pasien @relation(fields: [no_rkm_medis], references: [no_rkm_medis])
+  pendaftaranMCU PendaftaranMCU[]
+
+  @@index([no_rkm_medis])
+  @@map("reg_periksa")
+}
+
+
+model PendaftaranMCU {
+  kode           String   @id @default(uuid())
+  nama           String
+  noAntrian      String
+  nik            String   @unique
+  jenisKelamin   String
+  tempatLahir    String
+  tanggalLahir   DateTime
+  alamat         String
+  anakAnggota    Boolean
+  paketMCU       String
+  keteranganMCU  String
+  biaya          Int
+  tanggalPeriksa DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  no_rkm_medis   String?
+  no_rawat       String?   // ⬅️ FK ke reg_periksa
+
+  pasien Pasien? @relation(fields: [no_rkm_medis], references: [no_rkm_medis])
+  regPeriksa     reg_periksa? @relation(fields: [no_rawat], references: [no_rawat])
+
+  @@map("pendaftaran_mcu")
+}
+
+model Pasien {
+  no_rkm_medis      String   @id @default(cuid())
+  nm_pasien         String
+  no_ktp            String   @unique(map: "Pasien_no_ktp_key")
+  jk                String
+  tmp_lahir         String
+  tgl_lahir         DateTime
+  nm_ibu            String
+  alamat            String
+  gol_darah         String
+  pekerjaan         String
+  stts_nikah        String
+  agama             String
+  tgl_daftar        DateTime
+  no_tlp            String
+  umur              String
+  pnd               String
+  keluarga          String
+  namakeluarga      String
+  kd_pj             String
+  no_peserta        String
+  kd_kel            String
+  kd_kec            String
+  kd_kab            String
+  pekerjaanpj       String
+  alamatpj          String
+  kelurahanpj       String
+  kecamatanpj       String
+  kabupatenpj       String
+  perusahaan_pasien String
+  suku_bangsa       String
+  bahasa_pasien     String
+  cacat_fisik       String
+  email             String
+  nip               String
+  kd_prop           String
+  propinsipj        String
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  regPeriksa       reg_periksa[]
+  pendaftaranMCU   PendaftaranMCU[]
+
+  @@map("pasien")
+}
+
+
+model Cabang {
+  kode             String            @id
+  nama             String
+  alamat_1         String
+  alamat_2         String?
+  kode_pos         String
+  no_telp          String
+  status           Boolean
+  petugas          Petugas[]
+  Barang           Barang[]
+  LogDonor         LogDonor[]
+  pengajuan_barang PengajuanBarang[]
+
+  created_at   DateTime       @default(now())
+  updated_at   DateTime       @updatedAt
+  deleted_at   DateTime?
+  KantongDarah KantongDarah[]
+
+  @@unique([nama, deleted_at])
+}
+
+model Kewarganegaraan {
+  kode  String  @id
+  nama  String
+  donor Donor[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model Wilayah {
+  kode      String      @id
+  nama      String
+  donor     Donor[]
+  kecamatan Kecamatan[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model Kecamatan {
+  kode         String  @id
+  nama         String
+  wilayah      Wilayah @relation(fields: [kode_wilayah], references: [kode])
+  kode_wilayah String
+  donor        Donor[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model Pekerjaan {
+  kode  String  @id
+  nama  String
+  donor Donor[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model Donor {
+  kode                 String             @id
+  nama                 String
+  alamat_1             String
+  alamat_2             String?
+  kode_pos             String
+  tanggal_lahir        DateTime           @db.Date
+  jenis_kelamin        JenisKelamin
+  kewarganegaraan      Kewarganegaraan    @relation(fields: [kode_kewarganegaraan], references: [kode])
+  kode_kewarganegaraan String
+  wilayah              Wilayah            @relation(fields: [kode_wilayah], references: [kode])
+  kode_wilayah         String
+  kecamatan            Kecamatan          @relation(fields: [kode_kecamatan], references: [kode])
+  kode_kecamatan       String
+  pekerjaan            Pekerjaan          @relation(fields: [kode_pekerjaan], references: [kode])
+  kode_pekerjaan       String
+  agama                Agama
+  no_telp              String
+  no_ktp               String
+  no_sim               String?
+  golongan_darah       GolonganDarah
+  rhesus               Rhesus
+  golongan_darah_lain  GolonganDarahLain?
+  golongan_rhesus      Rhesus?
+  cekal                String? // Jenis cekal yang diperiksa (HBsAg / HCV / HIV / VDRL / NAT), jika null tapi ada tanggal, berarti cekal dihapus oleh petugas konseling
+  tanggal_cekal        DateTime? // Tanggal cekal untuk mencatat tindak cekal terakhir, baik terdeteksi cekal dari mesin maupun hapus cekal oleh petugas konseling
+  no_cekal             String?            @unique // ID hasil pemeriksaan cekal dari mesin, jika null tapi ada tanggal, berarti cekal dihapus oleh petugas konseling
+  penghargaan          Int?
+  LogDonor             LogDonor[]
+  donor_ke             Int                @default(1)
+
+  created_at           DateTime               @default(now())
+  updated_at           DateTime               @updatedAt
+  deleted_at           DateTime?
+  PemeriksaanDokter    PemeriksaanDokter[]
+  PemeriksaanHB        PemeriksaanHB[]
+  PemeriksaanKonseling PemeriksaanKonseling[]
+  Aftap                Aftap[]
+
+  @@unique([nama, no_ktp, no_sim, deleted_at])
+}
+
+model Jabatan {
+  kode    String    @id
+  nama    String    @unique
+  petugas Petugas[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+enum PosSaldo {
+  D
+  K
+}
+
+enum PosLaporan {
+  LR
+  NR
+}
+
+model TrialBalance {
+  kode           String          @id
+  saDebet        Float           @default(0)
+  saKredit       Float           @default(0)
+  debet          Float           @default(0)
+  kredit         Float           @default(0)
+  laba_Debet     Float           @default(0)
+  laba_Kredit    Float           @default(0)
+  neraca_Debet   Float           @default(0)
+  neraca_Kredit  Float           @default(0)
+  kategori1      String?
+  kategori2      String?
+  pos_saldo      String?
+  pos_laporan    String?
+  coaId          String          @unique
+  nama_akun      String?
+  coa            Coa?            @relation(fields: [coaId], references: [kd_coa])
+  generalLeadges GeneralLeadge[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model Coa {
+  kd_coa        String          @id
+  kategori_1    String
+  kategori_2    String
+  nama_akun     String          @unique
+  possaldo      PosSaldo
+  poslaporan    PosLaporan
+  programkerja  ProgramKerja[]  @relation("CoaProgramKerja")
+  kasmasuk      KasMasuk[]      @relation("AkunKas")
+  kaskeluar     KasKeluar[]
+  penyesuaian   Penyesuaian[]
+  GeneralLeadge GeneralLeadge[] @relation("PosisiCoa")
+  trialBalances TrialBalance[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model ProgramKerja {
+  kode          String          @id
+  nama_program  String
+  keterangan    String?
+  petugas       Petugas[]       @relation("ProgramPetugas")
+  picId         String?
+  kasmasuk      KasMasuk[]      @relation("ProgramKas")
+  coa           Coa[]           @relation("CoaProgramKerja")
+  GeneralLeadge GeneralLeadge[] @relation("GeneralLeadgeProgramKerja")
+  kaskeluar     KasKeluar[]
+  penyesuaian   Penyesuaian[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model KasKeluar {
+  kode          String        @id
+  program_kerja String
+  dokumen       String
+  dibayar_ke    String
+  ref_an        String
+  rekning_kas   String
+  transaksi     String
+  nominal       String
+  keterangan    String
+  tgl           DateTime?
+  kode_program  String?
+  programKerja  ProgramKerja? @relation(fields: [kode_program], references: [kode])
+
+  nama_akun String?
+  coa       Coa?    @relation(fields: [nama_akun], references: [nama_akun])
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model KasMasuk {
+  kode          String        @id
+  program_kerja String
+  dokumen       String
+  ref_an        String
+  rekning_kas   String
+  transaksi     String
+  nominal       String
+  keterangan    String
+  tgl           DateTime?
+  kode_program  String?
+  programKerja  ProgramKerja? @relation("ProgramKas", fields: [kode_program], references: [kode])
+
+  nama_akun String?
+  coa       Coa?    @relation("AkunKas", fields: [nama_akun], references: [nama_akun])
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+enum SaldoAwal {
+  SaldoAwal
+  Lainnya
+}
+
+model Penyesuaian {
+  kode           String    @id
+  program_kerja  String
+  dokumen        String?
+  ref_bayar      String
+  transaksi_coa  String
+  nominal_debit  String
+  nominal_kredit String
+  keterangan     String
+  jenis_saldo    SaldoAwal
+  tgl            DateTime?
+
+  kode_program String?
+  nama_akun    String?
+  programKerja ProgramKerja? @relation(fields: [kode_program], references: [kode])
+  coa          Coa?          @relation(fields: [nama_akun], references: [nama_akun])
+
+  GeneralLeadge GeneralLeadge[] @relation("PenyesuaianToGeneralLeadge")
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model Rekanan {
+  kode         String @id
+  nama_rekanan String @unique
+  kategori     String
+  tlp          String
+  email        String
+  alamat       String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model BagianPetugas {
+  kode         String        @id
+  nama         String
+  petugas      Petugas[]
+  retur_pinjam ReturPinjam[]
+  pinjambarang PinjamBarang[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model Petugas {
+  kode                 String                 @id
+  nama                 String
+  password             String
+  alamat_1             String
+  alamat_2             String?
+  kode_pos             String
+  no_telp              String
+  cabang               Cabang                 @relation(fields: [kode_cabang], references: [kode])
+  kode_cabang          String
+  jabatan              Jabatan                @relation(fields: [kode_jabatan], references: [kode])
+  kode_jabatan         String
+  bagian               BagianPetugas          @relation(fields: [kode_bagian], references: [kode])
+  kode_bagian          String
+  tanda_tangan         String
+  hak_akses            HakAksesPetugas[]
+  LogDonor             LogDonor[]
+  PemeriksaanDokter    PemeriksaanDokter[]
+  PemeriksaanHB        PemeriksaanHB[]
+  PemeriksaanKonseling PemeriksaanKonseling[]
+  Aftap                Aftap[]
+  pengajuan            PengajuanBarang[]
+  kode_kerja           String?
+  programKerja         ProgramKerja?          @relation("ProgramPetugas", fields: [kode_kerja], references: [kode])
+  OpnameBarang         OpnameBarang[]
+  pinjam_barang        PinjamBarang[]
+  retur_pinjam         ReturPinjam[]
+  
+
+  created_at      DateTime          @default(now())
+  updated_at      DateTime          @updatedAt
+  deleted_at      DateTime?
+  LogDonorPetugas LogDonorPetugas[]
+
+  @@unique([nama, deleted_at])
+}
+
+model LogDonor {
+  kode                    String    @id
+  cabang                  Cabang    @relation(fields: [kode_cabang], references: [kode])
+  kode_cabang             String
+  donor                   Donor     @relation(fields: [kode_donor], references: [kode])
+  kode_donor              String
+  petugas_registrasi      Petugas   @relation(fields: [kode_petugas_registrasi], references: [kode])
+  kode_petugas_registrasi String
+  next_step               NextStep?
+
+  PemeriksaanDokter    PemeriksaanDokter?
+  PemeriksaanHB        PemeriksaanHB?
+  PemeriksaanKonseling PemeriksaanKonseling?
+  Aftap                Aftap?
+
+  created_at                DateTime                    @default(now())
+  updated_at                DateTime                    @updatedAt
+  deleted_at                DateTime?
+  KantongDarahHasilProduksi KantongDarahHasilProduksi[]
+  LogDonorPetugas           LogDonorPetugas[]
+}
+
+model PemeriksaanDokter {
+  kode           String       @id
+  log_donor      LogDonor     @relation(fields: [kode_log_donor], references: [kode])
+  kode_log_donor String       @unique
+  dokter         Petugas?     @relation(fields: [kode_dokter], references: [kode])
+  kode_dokter    String?
+  donor          Donor        @relation(fields: [kode_donor], references: [kode])
+  kode_donor     String
+  nomor_ruangan  Int?
+  status         StatusProses @default(Pending)
+  sistole        Int?
+  diastole       Int?
+  puasa          Boolean?
+  nadi           Int?
+  suhu           Float?
+  tinggi_badan   Float?
+  berat_badan    Float?
+  ecg            String?
+  alasan         String?
+  jenis_kantong  String?
+  keterangan     String?
+  sampling       String?
+  data_kuisioner String? // JSON string
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model PemeriksaanHB {
+  kode           String         @id
+  log_donor      LogDonor       @relation(fields: [kode_log_donor], references: [kode])
+  kode_log_donor String         @unique
+  dokter         Petugas?       @relation(fields: [kode_dokter], references: [kode])
+  kode_dokter    String?
+  donor          Donor          @relation(fields: [kode_donor], references: [kode])
+  kode_donor     String
+  status         StatusProses   @default(Pending)
+  screening      String?
+  metode         String?
+  hb_meter       Float?
+  trombosit      Int?
+  lecosit        Int?
+  eritrosit      Int?
+  hematocrit     Int?
+  lengan         String?
+  golongan_darah GolonganDarah?
+  rhesus         Rhesus?
+  alasan_ditolak String?
+  sampling       String?
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model PemeriksaanKonseling {
+  kode           String       @id
+  log_donor      LogDonor     @relation(fields: [kode_log_donor], references: [kode])
+  kode_log_donor String       @unique
+  konselor       Petugas?     @relation(fields: [kode_konselor], references: [kode])
+  kode_konselor  String?
+  donor          Donor        @relation(fields: [kode_donor], references: [kode])
+  kode_donor     String
+  status         StatusProses @default(Pending)
+  tanggal_aftap  DateTime?
+  jenis_periksa  String? // HBsAg / HCV / HIV / VDRL / NAT
+  status_periksa String? // Pantau I / Pantau II / Pantau III / Pantau Lengkap / Tolak
+  hasil_pantau   String? // Negatif / Positif
+  nilai_od       Float?
+  nilai_cov      Float?
+  cekal          Boolean?
+  kesimpulan     String? // Sementara / Permanen
+  catatan        String?
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model Aftap {
+  kode                   String       @id
+  log_donor              LogDonor     @relation(fields: [kode_log_donor], references: [kode])
+  kode_log_donor         String       @unique
+  dokter                 Petugas?     @relation(fields: [kode_dokter], references: [kode])
+  kode_dokter            String?
+  donor                  Donor        @relation(fields: [kode_donor], references: [kode])
+  kode_donor             String
+  status                 StatusProses @default(Pending)
+  asal_darah             AsalDarah?   @relation(fields: [kode_asal_darah], references: [kode])
+  kode_asal_darah        String?
+  alamat_surat           String?
+  jenis_donor            String?
+  cara_ambil             String?
+  reaksi_donor           String?
+  lain_lain              String?
+  no_kantong             String?
+  no_selang              String?
+  lot                    String?
+  sample_darah           Boolean?
+  kantong_penuh          String?
+  darah_lancar           Boolean?
+  penusukan_sulit        Boolean?
+  cuci_tangan            Boolean?
+  donor_sewaktu_waktu    Boolean?
+  bersedia_dikirim_surat Boolean?
+  keterangan             String?
+  id_hemoscale           Int?
+  jam_mulai              DateTime?
+  jam_selesai            DateTime?
+  validasi_kantong_darah String?
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model ProduksiKantongDarah {
+  kode                      String                      @id // Barcode
+  kantong_darah             KantongDarah                @relation(fields: [kode_kantong_darah], references: [kode])
+  kode_kantong_darah        String
+  nomor_lot                 String
+  KantongDarahHasilProduksi KantongDarahHasilProduksi[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model KantongDarahHasilProduksi {
+  kode                        String               @id
+  kantong_darah               KantongDarah         @relation(fields: [kode_kantong_darah], references: [kode])
+  kode_kantong_darah          String
+  log_donor                   LogDonor?            @relation(fields: [kode_log_donor], references: [kode])
+  kode_log_donor              String?
+  produksi_kantong_darah      ProduksiKantongDarah @relation(fields: [kode_produksi_kantong_darah], references: [kode])
+  kode_produksi_kantong_darah String // Barcode
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+enum NextStep {
+  Dokter
+  Konseling
+  HB
+  Aftap
+  Rejected
+}
+
+enum StatusProses {
+  Pending
+  Ongoing
+  Approved
+  Rejected
+  Cancelled
+}
+
+model KantongDarah {
+  kode                String @id
+  nama                String
+  merk                String
+  harga_satuan        Int
+  stok                Int
+  min_stok            Int
+  stok_aftap          Int    @default(0)
+  stok_produksi       Int    @default(0)
+  stok_hasil_produksi Int    @default(0)
+  jenis_kantong       String
+  tipe_jenis_kantong  String
+  ukuran_kantong      String
+  duplikat_cetak      Int
+
+  cabang      Cabang @relation(fields: [kode_cabang], references: [kode])
+  kode_cabang String
+
+  created_at                DateTime                    @default(now())
+  updated_at                DateTime                    @updatedAt
+  deleted_at                DateTime?
+  ProduksiKantongDarah      ProduksiKantongDarah[]
+  KantongDarahHasilProduksi KantongDarahHasilProduksi[]
+
+  @@unique([nama, deleted_at])
+}
+
+model LogDonorPetugas {
+  LogDonor       LogDonor @relation(fields: [kode_log_donor], references: [kode])
+  kode_log_donor String
+  petugas        Petugas  @relation(fields: [kode_petugas], references: [kode])
+  kode_petugas   String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@id([kode_log_donor, kode_petugas])
+}
+
+model HakAkses {
+  kode        String            @id
+  nama        String
+  description String
+  petugas     HakAksesPetugas[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model HakAksesPetugas {
+  petugas        Petugas  @relation(fields: [kode_petugas], references: [kode])
+  kode_petugas   String
+  hak_akses      HakAkses @relation(fields: [kode_hak_akses], references: [kode])
+  kode_hak_akses String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@id([kode_petugas, kode_hak_akses])
+}
+
+
+model KelompokBarang {
+  kode String @id
+  nama String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model Barang {
+  kode           String          @id
+  nama           String
+  satuan         String
+  stok           Int
+  harga_satuan   Int
+  min_stok       Int
+  jenis_barang   JenisBarang
+  cabang         Cabang          @relation(fields: [kode_cabang], references: [kode])
+  kode_cabang    String
+  purchaseOrders PurchaseOrder[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  pengajuan_barang       PengajuanBarang[]
+  pemakaian_barang       PemakaianBarang[] 
+  pengeluaran            PengeluaranBarang[]
+  purchase_order_detail  PurchaseOrderDetail[]
+  qc_detail_lot          QcDetailLot[]
+  stokRecords            Stok[]
+  so                     SO[]
+  return_supplier_detail ReturnSupplierDetail[]
+  OpnameBarang           OpnameBarang[]
+  pinjam_barang          PinjamBarang[]
+  retur_pinjam           ReturPinjam[]
+  permintaan_supplier PermintaanSupplier[]
+
+  @@unique([nama, deleted_at])
+}
+model PemakaianBarang {
+  kode             String            @id
+  tgl_pemakaian    DateTime
+  jumlah_pakai     Int
+  keterangan       String?
+
+  // Relasi ke PengajuanBarang
+  pengajuan        PengajuanBarang   @relation(fields: [kode_pengajuan], references: [kode])
+  kode_pengajuan   String
+
+  // Relasi ke Barang
+  barang           Barang            @relation(fields: [kode_barang], references: [kode])
+  kode_barang      String
+  nama_barang      String
+
+  user_input       String
+
+  created_at       DateTime          @default(now())
+  updated_at       DateTime          @updatedAt
+  deleted_at       DateTime?
+
+  @@index([kode_pengajuan])
+  @@index([kode_barang])
+}
+
+
+
+model Supplier {
+  kode    String @id
+  nama    String
+  alamat  String
+  no_telp String
+  status  String @default("active")
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  purchase_order     PurchaseOrder[]
+  pengajuan_supplier PengajuanSupplier[]
+  return_supplier    ReturnSupplier[]
+  qc_barang_masuk    QcBarangMasuk[]
+  permintaan_supplier PermintaanSupplier[]
+
+  @@unique([nama, deleted_at])
+}
+model PermintaanSupplier {
+  no_permintaan   String   @id
+  tgl_permintaan  DateTime
+
+  // SUPPLIER
+  kode_supplier   String
+  supplier        Supplier @relation(fields: [kode_supplier], references: [kode])
+
+  // BARANG
+  kode_barang     String
+  barang          Barang   @relation(fields: [kode_barang], references: [kode])
+
+  qty             Int
+  satuan          String
+
+  // INFO PERMINTAAN
+  status          String   @default("DRAFT")
+  keterangan      String?
+  user_input      String
+
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+  deleted_at      DateTime?
+
+  @@unique([no_permintaan, deleted_at])
+}
+
+model Anggaran {
+  kode           String          @id
+  tgl_input      DateTime
+  tahun_anggaran String          @db.VarChar(4)
+  keterangan     String
+  nilai_anggaran Int
+  user_input     String
+  purchaseOrders PurchaseOrder[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([tahun_anggaran, deleted_at])
+}
+
+model PengajuanSupplier {
+  kode            String    @id
+  tgl_pengajuan   DateTime
+  jenis_pengajuan String
+  status          Int
+  tgl_evaluasi    DateTime
+  user_input      String
+  user_proses     String
+  supplier        Supplier  @relation(fields: [kode_supplier], references: [kode])
+  kode_supplier   String
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  deleted_at      DateTime?
+
+  dokumentasi Dokumentasi?
+}
+
+model Dokumentasi {
+  kode               String            @id
+  uri_text           String            @db.Text
+  pengajuan_supplier PengajuanSupplier @relation(fields: [kode_pengajuan], references: [kode], onDelete: Cascade)
+  kode_pengajuan     String            @unique
+  created_at         DateTime          @default(now())
+  updated_at         DateTime          @updatedAt
+}
+
+
+// Enum untuk Jenis Pengajuan
+enum JenisPengajuanEnum {
+  PEMBELIAN
+  PERBAIKAN
+  BARANG_MEDIS
+  NON_MEDIS
+  LAIN_LAIN
+}
+
+model PengajuanBarang {
+  kode            String              @id
+  tgl_pengajuan   DateTime
+  jenis_pengajuan JenisPengajuanEnum
+  status          String
+  user_input      String
+  user_proses     String
+  cabang          Cabang              @relation(fields: [kode_cabang], references: [kode])
+  kode_cabang     String
+  petugas         Petugas             @relation(fields: [petugasId], references: [kode])
+  petugasId       String
+  barang          Barang              @relation(fields: [kode_barang], references: [kode])
+  kode_barang     String
+  nama_barang     String
+  satuan          String
+  jml_minta       Int
+  pengeluaran     PengeluaranBarang[]
+  pemakaian       PemakaianBarang[]
+
+  created_at         DateTime           @default(now())
+  updated_at         DateTime           @updatedAt
+  deleted_at         DateTime?
+  dokumentasi_barang DokumentasiBarang?
+
+  @@index([kode_cabang])
+  @@index([petugasId])
+}
+
+model PengeluaranBarang {
+  no_trans_keluar String   @id
+  tgl_keluar      DateTime
+  user_input      String
+  user_proses     String
+
+  // Relasi ke PengajuanBarang (1 pengajuan → banyak pengeluaran)
+  pengajuan      PengajuanBarang @relation(fields: [kode_pengajuan], references: [kode])
+  kode_pengajuan String
+
+  // Relasi ke Barang
+  barang      Barang @relation(fields: [kode_barang], references: [kode])
+  kode_barang String
+  nama_barang String
+
+  no_lot      String?
+  tgl_expired DateTime?
+  status      String?
+
+  qty_keluar Int
+  satuan     String
+  keterangan String?
+
+  // Relasi Opsional ke Stok (Jika ingin catat stok otomatis)
+  stok          Stok?   @relation(fields: [no_trans_stok], references: [no_trans_stok])
+  no_trans_stok String? @unique
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@index([kode_pengajuan])
+  @@index([kode_barang])
+}
+
+model OpnameBarang {
+  no_opname   String   @id
+  tgl_opname  DateTime
+  status      String
+  petugas     Petugas  @relation(fields: [petugasId], references: [kode])
+  petugasId   String
+  user_input  String
+  user_proses String?
+
+  barang      Barang @relation(fields: [kode_barang], references: [kode])
+  kode_barang String
+  nama_barang String
+
+  qty_sistem Int
+  qty_fisik  Int
+  selisih    Int
+  satuan     String
+  keterangan String?
+  lokasi     String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model DokumentasiBarang {
+  kode             String          @id
+  uri_text         String          @db.Text
+  pengajuan_barang PengajuanBarang @relation(fields: [kode_pengajuan], references: [kode], onDelete: Cascade)
+  kode_pengajuan   String          @unique
+  created_at       DateTime        @default(now())
+  updated_at       DateTime        @updatedAt
+}
+
+model PurchaseOrder {
+  no_po         String   @id
+  tgl_po        DateTime
+  status_po     Int
+  total_po      Int
+  app_po        String
+  supplier      Supplier @relation(fields: [kode_supplier], references: [kode])
+  kode_supplier String
+  user_input    String
+  barang        Barang   @relation(fields: [kode_barang], references: [kode])
+  kode_barang   String
+  kode_anggaran String
+  anggaran      Anggaran @relation(fields: [kode_anggaran], references: [kode])
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  qc_barang_masuk       QcBarangMasuk[]
+  purchase_order_detail PurchaseOrderDetail[]
+
+  @@unique([no_po, deleted_at])
+}
+
+model PurchaseOrderDetail {
+  no_po       String
+  kode_barang String
+  qty_po      Int
+  harga_po    Int
+  subtotal_po Int
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  purchase_order PurchaseOrder @relation(fields: [no_po], references: [no_po], onDelete: Cascade)
+  barang         Barang        @relation(fields: [kode_barang], references: [kode])
+
+  @@id([no_po, kode_barang])
+}
+
+model Stok {
+  no_trans_stok String             @id
+  tgl_proses    DateTime
+  proses        Int
+  barang        Barang             @relation(fields: [kode_barang], references: [kode])
+  kode_barang   String
+  qty_in        Int
+  qty_out       Int
+  harga         Int
+  keterangan    String
+  aktif         Int
+  pengeluaran   PengeluaranBarang?
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([no_trans_stok, deleted_at])
+}
+
+model QcBarangMasuk {
+  no_trans_qc    String        @id
+  tgl_qc         DateTime
+  tgl_beli       DateTime
+  status_qc      Int
+  no_faktur      String
+  no_po          String
+  purchase_order PurchaseOrder @relation(fields: [no_po], references: [no_po], onDelete: Cascade)
+  supplier       Supplier      @relation(fields: [kode_supplier], references: [kode])
+  kode_supplier  String
+  user_proses    String
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
+  deleted_at     DateTime?
+
+  qc_detail_lot QcDetailLot[]
+  so            SO?           @relation("SO_QC")
+
+  @@unique([no_trans_qc, deleted_at])
+}
+
+model QcDetailLot {
+  id             Int      @id @default(autoincrement())
+  no_trans_qc    String
+  kode_barang    String
+  no_lot         String
+  jenis_barang   String
+  qty_terima     Int
+  harga          Int
+  subtotal_harga Int
+  tgl_exp_date   DateTime?
+  suhu           Int?
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  qc_barang_masuk QcBarangMasuk @relation(fields: [no_trans_qc], references: [no_trans_qc], onDelete: Cascade)
+  barang          Barang        @relation(fields: [kode_barang], references: [kode])
+
+  @@unique([no_trans_qc, kode_barang])
+  @@map("qc_detail_lot")
+}
+
+
+model SO {
+  no_trans_so     String        @id
+  tgl_so          DateTime
+  barang          Barang        @relation(fields: [kode_barang], references: [kode])
+  kode_barang     String
+  qty_so          Int
+  harga_so        Int
+  no_trans_qc     String        @unique
+  qc_barang_masuk QcBarangMasuk @relation("SO_QC", fields: [no_trans_qc], references: [no_trans_qc])
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+  deleted_at      DateTime?
+
+  @@unique([no_trans_so, deleted_at])
+}
+
+model ReturnSupplier {
+  no_trans_retur String    @id
+  tgl_retur      DateTime
+  supplier       Supplier  @relation(fields: [kode_supplier], references: [kode])
+  kode_supplier  String
+  jml_retur      Int
+  satuan         String
+  jenis_retur    String
+  total_retur    Int
+  user_input     String
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+  deleted_at     DateTime?
+
+  return_supplier_detail ReturnSupplierDetail[]
+  retur_pinjam           ReturPinjam[]
+
+  @@unique([no_trans_retur, deleted_at])
+}
+
+model ReturnSupplierDetail {
+  no_trans_retur String
+  kode_barang    String
+  qty_retur      Int
+  harga_retur    Int
+  subtotal_retur Int
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  return_supplier ReturnSupplier @relation(fields: [no_trans_retur], references: [no_trans_retur], onDelete: Cascade)
+  barang          Barang         @relation(fields: [kode_barang], references: [kode])
+
+  @@id([no_trans_retur, kode_barang])
+}
+
+model PinjamBarang {
+  kode         String @id @default(cuid())
+  kode_barang  String
+  kode_petugas String
+
+  barang  Barang  @relation(fields: [kode_barang], references: [kode])
+  petugas Petugas @relation(fields: [kode_petugas], references: [kode])
+  
+  jumlah_pinjam  Int
+  bagian         String
+  bagianptugas  BagianPetugas@relation(fields: [bagian], references: [kode])
+
+  tanggal_pinjam DateTime @default(now())
+  keterangan     String?
+  diserahkan_ke  String
+  status         String
+
+  retur_pinjam ReturPinjam[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model ReturPinjam {
+  kode                String         @id @default(cuid())
+  kode_pinjam         String
+  kode_petugas        String
+  kode_barang         String
+  bagian_petugas      BagianPetugas? @relation(fields: [kode_bagian_petugas], references: [kode])
+  kode_bagian_petugas String?
+  pinjam              PinjamBarang   @relation(fields: [kode_pinjam], references: [kode])
+  petugas             Petugas        @relation(fields: [kode_petugas], references: [kode])
+  barang              Barang         @relation(fields: [kode_barang], references: [kode])
+
+  jumlah_retur   Int
+  tanggal_retur  DateTime @default(now())
+  kondisi_barang String?
+
+  created_at                   DateTime        @default(now())
+  updated_at                   DateTime        @updatedAt
+  deleted_at                   DateTime?
+  ReturnSupplier               ReturnSupplier? @relation(fields: [returnSupplierNo_trans_retur], references: [no_trans_retur])
+  returnSupplierNo_trans_retur String?
+}
+
+model AsalDarah {
+  kode            String  @id
+  nama            String
+  alamat_1        String
+  alamat_2        String?
+  kode_pos        String
+  no_telp         String
+  nama_sponsor    String?
+  no_telp_sponsor String?
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+  Aftap      Aftap[]
+
+  @@unique([nama, deleted_at])
+}
+
+model Diagnosa {
+  kode String @id
+  nama String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model KelompokRumahSakit {
+  kode        String        @id
+  nama        String
+  TujuanDarah TujuanDarah[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model TujuanDarah {
+  kode          String             @id
+  kelompok      KelompokRumahSakit @relation(fields: [kode_kelompok], references: [kode])
+  kode_kelompok String
+  nama          String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model BagianRumahSakit {
+  kode String @id
+  nama String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model KelasTujuanDarah {
+  kode String @id
+  nama String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model JenisDarah {
+  kode        String @id
+  nama        String
+  nama_pendek String
+  umur_darah  Int
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, nama_pendek, deleted_at])
+}
+
+model BankDarah {
+  kode   String         @id
+  nama   String
+  alamat String
+  jenis  JenisBankDarah
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model MetodeSerologi {
+  kode String @id
+  nama String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model ReagenSerologi {
+  kode String @id
+  nama String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model JenisBiaya {
+  kode        String        @id
+  nama        String
+  ServiceCost ServiceCost[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model KelompokBiaya {
+  kode        String        @id
+  nama        String
+  ServiceCost ServiceCost[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, deleted_at])
+}
+
+model ServiceCost {
+  kode                String         @id
+  jenis               JenisBankDarah
+  biaya               Int
+  jenis_biaya         JenisBiaya     @relation(fields: [kode_jenis_biaya], references: [kode])
+  kode_jenis_biaya    String
+  kelompok_biaya      KelompokBiaya  @relation(fields: [kode_kelompok_biaya], references: [kode])
+  kode_kelompok_biaya String
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model MobilUnit {
+  kode           String @id
+  merk_mobil     String
+  no_polisi      String @unique
+  tahun_produksi Int
+  tahun_beli     Int
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model BiayaCrossTest {
+  kode  String @id
+  harga Int
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+model PasienPolisitemi {
+  kode           String        @id
+  nama           String
+  alamat         String
+  kode_pos       String
+  tanggal_lahir  DateTime
+  jenis_kelamin  JenisKelamin
+  agama          Agama
+  no_telp        String
+  no_ktp         String
+  golongan_darah GolonganDarah
+  rhesus         Rhesus
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@unique([nama, no_ktp, deleted_at])
+}
+
+enum StatusBarang {
+  aktif
+  tidak_aktif
+}
+
+model GeneralLeadge {
+  kode            String   @id
+  no_dokumen      String
+  program_kerja   String
+  referensi       String
+  coa_transaksi   String?
+  nominal_debit   String
+  nominal_kredit  String
+  keterangan      String
+  saldo_awal      String
+  dibayarkan_ke   String
+  rekening_kas    String
+  kode_transaksi  String
+  nominal_rp      String
+  lawan_transaksi String
+  terima_Dari     String
+  bs              String
+  pl              String
+  inventory       String
+  hutang          String
+  piutang         String
+  tgl             DateTime
+
+  kode_program String?
+  programKerja ProgramKerja? @relation("GeneralLeadgeProgramKerja", fields: [kode_program], references: [kode])
+
+  nama_akun String?
+  coa       Coa?    @relation("PosisiCoa", fields: [coa_transaksi], references: [kd_coa])
+
+  kode_penyesuaian String?
+  penyesuaian      Penyesuaian? @relation("PenyesuaianToGeneralLeadge", fields: [kode_penyesuaian], references: [kode])
+
+  trialBalanceId String?
+  trialBalance   TrialBalance? @relation(fields: [trialBalanceId], references: [kode])
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+}
+
+enum Status {
+  proses
+  diterima
+}
